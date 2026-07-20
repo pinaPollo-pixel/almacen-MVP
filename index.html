@@ -128,15 +128,14 @@
                 </div>
             </section>
 
-            <!-- Sección Derecha: Historial y Búsqueda -->
+            <!-- Sección Derecha: Bitácora de movimientos -->
             <section class="table-section">
-                <!-- Barra de búsqueda -->
-                <div class="search-container">
-                    <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20">
-                        <path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                <h2 class="card-title" style="margin-bottom: 1.5rem;">
+                    <svg class="title-icon" viewBox="0 0 24 24" width="22" height="22">
+                        <path fill="currentColor" d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/>
                     </svg>
-                    <input type="text" id="search-input" class="search-input" placeholder="Buscar movimientos por producto, persona o tipo...">
-                </div>
+                    Bitácora de movimientos
+                </h2>
 
                 <!-- Tabla de Movimientos -->
                 <div class="card table-card">
@@ -144,11 +143,13 @@
                         <table class="data-table" id="movements-table">
                             <thead>
                                 <tr>
+                                    <th>Fecha</th>
                                     <th>Hora</th>
-                                    <th>Persona</th>
+                                    <th>Trabajador</th>
                                     <th>Producto</th>
                                     <th>Cantidad</th>
-                                    <th>Tipo</th>
+                                    <th>Unidad</th>
+                                    <th>Movimiento</th>
                                     <th>Estado</th>
                                     <th>Acciones</th>
                                 </tr>
@@ -156,7 +157,7 @@
                             <tbody id="table-body">
                                 <!-- La tabla inicia vacía con un estado elegante de "sin registros" -->
                                 <tr class="empty-row" id="empty-state-row">
-                                    <td colspan="7">
+                                    <td colspan="9">
                                         <div class="empty-state">
                                             <div class="empty-state-icon-wrapper">
                                                 <svg class="empty-state-icon" viewBox="0 0 24 24" width="40" height="40">
@@ -181,6 +182,23 @@
             <p>&copy; 2026 Almacén MVP. Todos los derechos reservados.</p>
         </div>
     </footer>
+
+    <!-- Modal de Detalles -->
+    <div id="modal-detalle" class="modal" role="dialog" aria-modal="true">
+        <div class="modal-overlay" id="modal-overlay"></div>
+        <div class="modal-container">
+            <header class="modal-header">
+                <h3>Detalle del movimiento</h3>
+                <button type="button" class="modal-close-x" id="btn-modal-close-x" aria-label="Cerrar">&times;</button>
+            </header>
+            <div class="modal-body" id="modal-body-content">
+                <!-- Contenido dinámico inyectado por JS -->
+            </div>
+            <footer class="modal-footer" id="modal-footer-actions">
+                <button type="button" class="btn btn-secondary" id="btn-modal-close" style="width: auto;">Cerrar</button>
+            </footer>
+        </div>
+    </div>
 
     <!-- Script Principal -->
     <script type="module" src="js/app.js"></script>

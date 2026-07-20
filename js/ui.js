@@ -1,7 +1,7 @@
 /**
  * ui.js
  * Controlador de Interfaz de Usuario (UI).
- * Encargado de manipular el DOM, obtener valores del formulario y gestionar alertas.
+ * Encargado de manipular el DOM, obtener valores del formulario y gestionar alertas/modales.
  */
 
 // Constante para evitar valores mágicos en la opción "Otro..."
@@ -21,7 +21,15 @@ export const elements = {
     selectMovimiento: document.getElementById('select-movimiento'),
     textareaUsoMaterial: document.getElementById('textarea-uso-material'),
     textareaObservaciones: document.getElementById('textarea-observaciones'),
-    btnRegistrar: document.getElementById('btn-registrar')
+    btnRegistrar: document.getElementById('btn-registrar'),
+    tableBody: document.getElementById('table-body'),
+    
+    // Elementos del Modal
+    modalDetalle: document.getElementById('modal-detalle'),
+    modalOverlay: document.getElementById('modal-overlay'),
+    btnModalCloseX: document.getElementById('btn-modal-close-x'),
+    btnModalClose: document.getElementById('btn-modal-close'),
+    modalBodyContent: document.getElementById('modal-body-content')
 };
 
 // Funciones para gestionar el estado visual del MVP
@@ -52,7 +60,10 @@ export const ui = {
         return {
             fecha,
             hora,
-            registradoPor: "Usuario Local", // Se obtendrá mediante login en versiones futuras
+            registradoPor: {
+                uid: "temporal",
+                nombre: "Administrador"
+            },
             trabajador,
             producto: elements.inputProducto ? elements.inputProducto.value.trim() : "",
             cantidad: elements.inputCantidad ? parseFloat(elements.inputCantidad.value) : NaN,
@@ -105,8 +116,6 @@ export const ui = {
             elements.groupTrabajadorOtro.style.display = mostrar ? 'block' : 'none';
         }
         if (elements.inputTrabajadorOtro) {
-            // Nota: Se elimina la modificación dinámica del atributo 'required'.
-            // Toda la lógica de validación ahora recae en validateForm(data).
             if (!mostrar) {
                 elements.inputTrabajadorOtro.value = '';
             }
@@ -142,13 +151,163 @@ export const ui = {
     },
 
     /**
-     * Muestra un mensaje al usuario (abstracción para evitar sobreingeniería).
+     * Muestra un mensaje al usuario.
      * @param {string} mensaje - Mensaje a mostrar.
      * @param {'success'|'error'|'warning'|'info'} tipo - Categoría del mensaje.
      */
     mostrarMensaje(mensaje, tipo = 'info') {
-        // Implementación sencilla mediante alert() para fácil personalización futura
         alert(`[${tipo.toUpperCase()}] ${mensaje}`);
+    },
+
+    /**
+     * Muestra el estado cargando en el cuerpo de la tabla.
+     */
+    mostrarEstadoCargando() {
+        if (elements.tableBody) {
+            elements.tableBody.innerHTML = `
+                <tr class="status-row">
+                    <td colspan="9" style="text-align: center; padding: 4rem 2rem; color: var(--text-secondary);">
+                        Cargando movimientos...
+                    </td>
+                </tr>
+            `;
+        }
+    },
+
+    /**
+     * Muestra el estado vacío en el cuerpo de la tabla.
+     */
+    mostrarEstadoVacio() {
+        if (elements.tableBody) {
+            elements.tableBody.innerHTML = `
+                <tr class="empty-row">
+                    <td colspan="9">
+                        <div class="empty-state">
+                            <h3>No hay movimientos registrados</h3>
+                            <p>Los movimientos del almacén aparecerán en esta tabla una vez que sean registrados.</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+    },
+
+    /**
+     * Renderiza la lista de documentos de movimientos en la tabla.
+     * @param {Array<Object>} movimientos - Array de objetos de movimientos.
+     */
+    renderizarTabla(movimientos) {
+        if (!elements.tableBody) return;
+
+        let html = "";
+        movimientos.forEach(mov => {
+            const badgeMovimiento = obtenerBadgeMovimiento(mov.movimiento);
+            const badgeEstado = obtenerBadgeEstado(mov.estado);
+
+            html += `
+                <tr>
+                    <td>${escapeHTML(mov.fecha)}</td>
+                    <td>${escapeHTML(mov.hora)}</td>
+                    <td>${escapeHTML(mov.trabajador)}</td>
+                    <td>${escapeHTML(mov.producto)}</td>
+                    <td>${mov.cantidad}</td>
+                    <td>${escapeHTML(mov.unidad)}</td>
+                    <td><span class="badge ${badgeMovimiento}">${escapeHTML(mov.movimiento)}</span></td>
+                    <td><span class="badge ${badgeEstado}">${escapeHTML(mov.estado)}</span></td>
+                    <td>
+                        <button type="button" class="btn-action-ver" data-id="${mov.id}">
+                            👁 Ver
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        elements.tableBody.innerHTML = html;
+    },
+
+    /**
+     * Abre el modal agregando la clase activa.
+     */
+    abrirModal() {
+        if (elements.modalDetalle) {
+            elements.modalDetalle.classList.add('active');
+        }
+    },
+
+    /**
+     * Cierra el modal removiendo la clase activa.
+     */
+    cerrarModal() {
+        if (elements.modalDetalle) {
+            elements.modalDetalle.classList.remove('active');
+        }
+    },
+
+    /**
+     * Inyecta la información del movimiento seleccionado y abre el modal.
+     * @param {Object} mov - Objeto del movimiento.
+     */
+    mostrarDetalleMovimiento(mov) {
+        if (!elements.modalBodyContent) return;
+
+        // Función interna para prevenir valores vacíos, nulos o indefinidos
+        const fallback = (val) => (val === null || val === undefined || String(val).trim() === "") ? "No registrado" : val;
+        
+        const registradoPor = mov.registradoPor && mov.registradoPor.nombre ? mov.registradoPor.nombre : "No registrado";
+        const badgeMovimiento = obtenerBadgeMovimiento(mov.movimiento);
+        const badgeEstado = obtenerBadgeEstado(mov.estado);
+
+        elements.modalBodyContent.innerHTML = `
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="detail-label">Fecha</span>
+                    <span class="detail-value">${escapeHTML(fallback(mov.fecha))}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Hora</span>
+                    <span class="detail-value">${escapeHTML(fallback(mov.hora))}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Trabajador</span>
+                    <span class="detail-value">${escapeHTML(fallback(mov.trabajador))}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Registrado por</span>
+                    <span class="detail-value">${escapeHTML(fallback(registradoPor))}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Producto</span>
+                    <span class="detail-value">${escapeHTML(fallback(mov.producto))}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Cantidad y Unidad</span>
+                    <span class="detail-value">${fallback(mov.cantidad)} ${escapeHTML(fallback(mov.unidad))}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Movimiento</span>
+                    <span class="detail-value">
+                        <span class="badge ${badgeMovimiento}">${escapeHTML(fallback(mov.movimiento))}</span>
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Estado</span>
+                    <span class="detail-value">
+                        <span class="badge ${badgeEstado}">${escapeHTML(fallback(mov.estado))}</span>
+                    </span>
+                </div>
+                <div class="detail-item full-width">
+                    <span class="detail-label">Uso del material</span>
+                    <span class="detail-value">${escapeHTML(fallback(mov.usoMaterial))}</span>
+                </div>
+                <div class="detail-item full-width">
+                    <span class="detail-label">Observaciones</span>
+                    <span class="detail-value observaciones">${escapeHTML(fallback(mov.observaciones))}</span>
+                </div>
+            </div>
+        `;
+
+        this.abrirModal();
     }
 };
 
@@ -165,4 +324,51 @@ function determinarEstado(movimientoTipo) {
         return "Devuelto";
     }
     return "Registrado"; // Entrada, Transferencia, Ajuste, Baja
+}
+
+/**
+ * Devuelve la clase del badge para el tipo de movimiento.
+ * @param {string} movimientoTipo 
+ * @returns {string} Clase CSS del badge.
+ */
+function obtenerBadgeMovimiento(movimientoTipo) {
+    switch (movimientoTipo) {
+        case "Entrada": return "badge-entrada";
+        case "Salida": return "badge-salida";
+        case "Devolución": return "badge-devolucion";
+        case "Transferencia": return "badge-transferencia";
+        case "Ajuste": return "badge-ajuste";
+        case "Baja": return "badge-baja";
+        default: return "";
+    }
+}
+
+/**
+ * Devuelve la clase del badge para el estado.
+ * @param {string} estado 
+ * @returns {string} Clase CSS del badge.
+ */
+function obtenerBadgeEstado(estado) {
+    switch (estado) {
+        case "Registrado": return "badge-registrado";
+        case "Pendiente de devolución": return "badge-pendiente";
+        case "Devuelto": return "badge-devuelto";
+        case "Cancelado": return "badge-cancelado";
+        default: return "";
+    }
+}
+
+/**
+ * Escapa HTML para prevenir vulnerabilidades de XSS al renderizar cadenas provistas por usuarios.
+ * @param {string} str 
+ * @returns {string} Cadena saneada.
+ */
+function escapeHTML(str) {
+    if (!str) return "";
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
 }
