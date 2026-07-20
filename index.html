@@ -34,18 +34,25 @@
                     </h2>
                     
                     <form id="movement-form" autocomplete="off">
-                        <!-- Persona -->
+                        <!-- Trabajador -->
                         <div class="form-group">
-                            <label for="select-persona" class="form-label">Persona</label>
+                            <label for="select-trabajador" class="form-label">Trabajador</label>
                             <div class="select-container">
-                                <select id="select-persona" class="form-input" required>
-                                    <option value="" disabled selected>Selecciona una persona...</option>
+                                <select id="select-trabajador" class="form-input" required>
+                                    <option value="" disabled selected>Selecciona un trabajador...</option>
                                     <option value="Juan Pérez">Juan Pérez</option>
                                     <option value="María Gómez">María Gómez</option>
                                     <option value="Carlos Rodríguez">Carlos Rodríguez</option>
                                     <option value="Ana Martínez">Ana Martínez</option>
+                                    <option value="__otro__">Otro...</option>
                                 </select>
                             </div>
+                        </div>
+
+                        <!-- Trabajador Otro (Oculto por defecto) -->
+                        <div class="form-group" id="group-trabajador-otro" style="display: none;">
+                            <label for="input-trabajador-otro" class="form-label">Especificar Trabajador</label>
+                            <input type="text" id="input-trabajador-otro" class="form-input" placeholder="Nombre completo del trabajador">
                         </div>
 
                         <!-- Producto -->
@@ -54,29 +61,60 @@
                             <input type="text" id="input-producto" class="form-input" placeholder="Nombre o código del producto" required>
                         </div>
 
-                        <!-- Fila: Cantidad y Tipo -->
+                        <!-- Fila: Cantidad y Unidad -->
                         <div class="form-row">
                             <div class="form-group col-half">
                                 <label for="input-cantidad" class="form-label">Cantidad</label>
-                                <input type="number" id="input-cantidad" class="form-input" min="1" placeholder="Ej. 10" required>
+                                <input type="number" id="input-cantidad" class="form-input" step="any" min="0.01" placeholder="Ej. 10.5" required>
                             </div>
-                            
+
                             <div class="form-group col-half">
-                                <label for="select-tipo" class="form-label">Tipo de movimiento</label>
+                                <label for="select-unidad" class="form-label">Unidad</label>
                                 <div class="select-container">
-                                    <select id="select-tipo" class="form-input" required>
-                                        <option value="" disabled selected>Selecciona tipo...</option>
-                                        <option value="Entrada">Entrada</option>
-                                        <option value="Salida">Salida</option>
+                                    <select id="select-unidad" class="form-input" required>
+                                        <option value="" disabled selected>Selecciona unidad...</option>
+                                        <option value="Pieza">Pieza</option>
+                                        <option value="Litro">Litro</option>
+                                        <option value="Mililitro">Mililitro</option>
+                                        <option value="Metro">Metro</option>
+                                        <option value="Kilogramo">Kilogramo</option>
+                                        <option value="Caja">Caja</option>
+                                        <option value="Cubeta">Cubeta</option>
+                                        <option value="Costal">Costal</option>
+                                        <option value="Paquete">Paquete</option>
+                                        <option value="Rollo">Rollo</option>
+                                        <option value="Otro">Otro</option>
                                     </select>
                                 </div>
                             </div>
                         </div>
 
+                        <!-- Tipo de Movimiento -->
+                        <div class="form-group">
+                            <label for="select-movimiento" class="form-label">Tipo de movimiento</label>
+                            <div class="select-container">
+                                <select id="select-movimiento" class="form-input" required>
+                                    <option value="" disabled selected>Selecciona movimiento...</option>
+                                    <option value="Entrada">Entrada</option>
+                                    <option value="Salida">Salida</option>
+                                    <option value="Devolución">Devolución</option>
+                                    <option value="Transferencia">Transferencia</option>
+                                    <option value="Ajuste">Ajuste</option>
+                                    <option value="Baja">Baja</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Uso del Material -->
+                        <div class="form-group">
+                            <label for="textarea-uso-material" class="form-label">Uso del material</label>
+                            <textarea id="textarea-uso-material" class="form-input text-area" rows="2" placeholder="Describe brevemente el uso del material..." required></textarea>
+                        </div>
+
                         <!-- Observaciones -->
                         <div class="form-group">
-                            <label for="textarea-observaciones" class="form-label">Observaciones</label>
-                            <textarea id="textarea-observaciones" class="form-input text-area" rows="3" placeholder="Detalles adicionales del movimiento..."></textarea>
+                            <label for="textarea-observaciones" class="form-label">Observaciones (Opcional)</label>
+                            <textarea id="textarea-observaciones" class="form-input text-area" rows="2" placeholder="Detalles o comentarios adicionales..."></textarea>
                         </div>
 
                         <!-- Botón Enviar -->

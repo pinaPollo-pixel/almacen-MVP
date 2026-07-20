@@ -280,7 +280,8 @@ a {
     gap: 1rem;
 }
 
-.col-half {
+.col-half,
+.col-third {
     flex: 1;
     min-width: 0;
 }

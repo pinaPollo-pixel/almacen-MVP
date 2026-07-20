@@ -10,17 +10,25 @@ import {
 
 const collectionRef = collection(db, "movimientos");
 
+/**
+ * Registra un nuevo movimiento en la colección "movimientos" de Firestore.
+ * @param {Object} movimiento - Datos del movimiento.
+ * @returns {Promise<Object>} Referencia del documento creado.
+ */
 export async function registrarMovimiento(movimiento) {
     const docData = {
         ...movimiento,
-        fecha: serverTimestamp()
+        creadoEn: serverTimestamp()
     };
-    const docRef = await addDoc(collectionRef, docData);
-    return docRef.id;
+    return await addDoc(collectionRef, docData);
 }
 
+/**
+ * Obtiene la lista de movimientos desde Firestore ordenados por fecha de creación.
+ * @returns {Promise<Array>} Lista de movimientos.
+ */
 export async function obtenerMovimientos() {
-    const q = query(collectionRef, orderBy("fecha", "desc"));
+    const q = query(collectionRef, orderBy("creadoEn", "desc"));
     const querySnapshot = await getDocs(q);
     
     const movimientos = [];
