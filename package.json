@@ -1,0 +1,15 @@
+{
+  "name": "almacen-mvp",
+  "version": "1.0.0",
+  "description": "Estructura base para el proyecto **Almacén MVP**, una aplicación web ligera de gestión de almacén construida con tecnologías web estándar y Firebase.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "firebase": "^12.16.0"
+  }
+}

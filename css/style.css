@@ -1,0 +1,463 @@
+/* ==========================================================================
+   ALMACÉN MVP - SISTEMA DE DISEÑO BASE
+   ========================================================================== */
+
+/* 1. Custom Properties (Variables de Diseño) */
+:root {
+    /* Paleta de Colores (Estilo Moderno / Premium) */
+    --primary-hsl: 220, 85%, 57%;
+    --primary: hsl(var(--primary-hsl));
+    --primary-hover: hsl(220, 85%, 50%);
+    --primary-light: hsl(220, 85%, 95%);
+    
+    --secondary-hsl: 260, 70%, 60%;
+    --secondary: hsl(var(--secondary-hsl));
+    
+    /* Estados */
+    --success: hsl(142, 70%, 45%);
+    --warning: hsl(38, 92%, 50%);
+    --danger: hsl(350, 80%, 55%);
+    
+    /* Colores Neutros (Modo Claro por defecto) */
+    --background: hsl(210, 20%, 98%);
+    --surface: hsl(0, 0%, 100%);
+    --surface-border: hsl(210, 14%, 90%);
+    
+    --text-primary: hsl(210, 24%, 15%);
+    --text-secondary: hsl(210, 16%, 45%);
+    --text-tertiary: hsl(210, 10%, 65%);
+    
+    /* Sombras Elevadas (Glassmorphism & Depth) */
+    --shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 16px -6px rgba(0, 0, 0, 0.05);
+    --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.12);
+    
+    /* Bordes y Transiciones */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* Fuentes */
+    --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Soporte Automático de Modo Oscuro */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: hsl(220, 25%, 10%);
+        --surface: hsl(220, 25%, 14%);
+        --surface-border: hsl(220, 20%, 20%);
+        
+        --text-primary: hsl(220, 20%, 95%);
+        --text-secondary: hsl(220, 10%, 70%);
+        --text-tertiary: hsl(220, 8%, 50%);
+        
+        --primary-light: hsl(220, 40%, 20%);
+        
+        --shadow-sm: 0 2px 8px -2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
+    }
+}
+
+/* 2. Reset Moderno */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+img, picture, svg, video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+input, button, textarea, select {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: none;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* 3. Estructura General y Layout */
+.app-header {
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--surface-border);
+    padding: 1.25rem 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    transition: background-color var(--transition-normal), border-color var(--transition-normal);
+}
+
+.header-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.app-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+}
+
+.auth-status {
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.app-main {
+    flex: 1;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2rem;
+    box-sizing: border-box;
+}
+
+.app-footer {
+    background-color: var(--surface);
+    border-top: 1px solid var(--surface-border);
+    padding: 1.5rem 2rem;
+    text-align: center;
+    transition: background-color var(--transition-normal), border-color var(--transition-normal);
+}
+
+.footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    color: var(--text-tertiary);
+    font-size: 0.875rem;
+}
+
+/* 4. Clases Utilitarias y Tarjetas */
+.card {
+    background-color: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-md);
+    padding: 1.75rem;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+/* 5. Dashboard Grid Layout */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+}
+
+@media (min-width: 992px) {
+    .dashboard-grid {
+        grid-template-columns: 380px 1fr;
+        align-items: start;
+    }
+}
+
+/* 6. Títulos de Tarjeta */
+.card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    letter-spacing: -0.01em;
+}
+
+.title-icon {
+    color: var(--primary);
+}
+
+/* 7. Estilos del Formulario */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.form-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--background);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-family: inherit;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+    background-color: var(--surface);
+}
+
+/* Contenedor Select con flecha personalizada */
+.select-container {
+    position: relative;
+    width: 100%;
+}
+
+.select-container::after {
+    content: "";
+    position: absolute;
+    right: 1.1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 5px solid transparent;
+    border-top-color: var(--text-secondary);
+    pointer-events: none;
+    transition: transform var(--transition-fast);
+}
+
+.select-container select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-right: 2.5rem;
+    cursor: pointer;
+}
+
+.select-container:focus-within::after {
+    transform: translateY(-50%) rotate(180deg);
+    border-top-color: var(--primary);
+}
+
+/* Filas combinadas */
+.form-row {
+    display: flex;
+    gap: 1rem;
+}
+
+.col-half {
+    flex: 1;
+    min-width: 0;
+}
+
+.text-area {
+    resize: vertical;
+    min-height: 90px;
+    font-family: inherit;
+}
+
+/* Botones con gradientes premium */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.5rem;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-align: center;
+    border: none;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.btn-submit {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: hsl(0, 0%, 100%);
+    box-shadow: 0 4px 12px rgba(var(--primary-hsl), 0.2);
+    width: 100%;
+    margin-top: 0.5rem;
+}
+
+.btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(var(--primary-hsl), 0.35);
+    filter: brightness(1.08);
+}
+
+.btn-submit:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(var(--primary-hsl), 0.2);
+}
+
+.btn-icon {
+    transition: transform var(--transition-fast);
+}
+
+.btn-submit:hover .btn-icon {
+    transform: translateX(2px);
+}
+
+/* 8. Barra de Búsqueda */
+.search-container {
+    position: relative;
+    width: 100%;
+    margin-bottom: 1.5rem;
+}
+
+.search-input {
+    width: 100%;
+    padding: 0.95rem 1rem 0.95rem 3.25rem;
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition-fast);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: var(--shadow-md), 0 0 0 3px var(--primary-light);
+}
+
+.search-icon {
+    position: absolute;
+    left: 1.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-tertiary);
+    pointer-events: none;
+}
+
+.search-input:focus + .search-icon {
+    color: var(--primary);
+}
+
+/* 9. Tabla de Datos */
+.table-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.data-table th,
+.data-table td {
+    padding: 1.1rem 1.5rem;
+    font-size: 0.95rem;
+}
+
+.data-table th {
+    background-color: var(--surface);
+    border-bottom: 2px solid var(--surface-border);
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+}
+
+.data-table td {
+    border-bottom: 1px solid var(--surface-border);
+    color: var(--text-primary);
+    vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+    background-color: var(--background);
+}
+
+/* 10. Estado Vacío (Empty State) */
+.empty-row td {
+    padding: 5rem 2rem !important;
+    text-align: center;
+}
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.empty-state-icon-wrapper {
+    background-color: var(--background);
+    border-radius: 50%;
+    width: 76px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+    color: var(--text-tertiary);
+    border: 1px solid var(--surface-border);
+}
+
+.empty-state h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
