@@ -625,6 +625,21 @@ a {
 }
 
 /* Grilla de Detalles dentro del Modal */
+.detail-section + .detail-section {
+    margin-top: 1.75rem;
+}
+
+.detail-section-title {
+    margin: 0 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--surface-border);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
 .detail-grid {
     display: grid;
     grid-template-columns: 1fr;
@@ -666,6 +681,33 @@ a {
     color: var(--text-secondary);
 }
 
+.detail-input {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--background);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+.detail-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+    background-color: var(--surface);
+}
+
+.detail-textarea {
+    min-height: 76px;
+    resize: vertical;
+}
+
+.modal-footer .btn-submit {
+    width: auto;
+    margin-top: 0;
+}
+
 /* Botones de acción en tabla */
 .btn-action-ver {
     background-color: var(--background);
@@ -687,5 +729,61 @@ a {
     color: var(--primary);
 }
 
+/* Botón de acción en modal (devolución) */
+.btn-devolucion {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: hsl(0, 0%, 100%);
+    box-shadow: 0 4px 12px rgba(var(--primary-hsl), 0.2);
+    width: auto;
+}
 
+.btn-devolucion:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(var(--primary-hsl), 0.35);
+    filter: brightness(1.08);
+}
 
+.btn-devolucion:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(var(--primary-hsl), 0.2);
+}
+
+/* Botón secundario */
+.btn-secondary {
+    background-color: var(--background);
+    border: 1px solid var(--surface-border);
+    color: var(--text-primary);
+    width: auto;
+}
+
+.btn-secondary:hover {
+    background-color: var(--surface);
+    border-color: var(--text-tertiary);
+}
+
+/* Modal de confirmación (capa superior) */
+.modal-confirmacion {
+    z-index: 1100;
+}
+
+.modal-container--compact {
+    max-width: 420px;
+}
+
+.confirmacion-body {
+    text-align: center;
+}
+
+.confirmacion-mensaje {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+    line-height: 1.4;
+}
+
+.confirmacion-submensaje {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}

@@ -3,13 +3,20 @@
   "version": "1.0.0",
   "description": "Estructura base para el proyecto **Almacén MVP**, una aplicación web ligera de gestión de almacén construida con tecnologías web estándar y Firebase.",
   "main": "index.js",
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "dev": "vite",
+  "build": "vite build",
+  "preview": "vite preview",
+  "deploy": "firebase deploy"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "firebase": "^12.16.0"
+  },
+  "devDependencies": {
+    "vite": "^8.2.0"
   }
 }

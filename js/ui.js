@@ -29,7 +29,17 @@ export const elements = {
     modalOverlay: document.getElementById('modal-overlay'),
     btnModalCloseX: document.getElementById('btn-modal-close-x'),
     btnModalClose: document.getElementById('btn-modal-close'),
-    modalBodyContent: document.getElementById('modal-body-content')
+    btnRegistrarDevolucion: document.getElementById('btn-registrar-devolucion'),
+    btnEditarMovimiento: document.getElementById('btn-editar-movimiento'),
+    btnGuardarCambios: document.getElementById('btn-guardar-cambios'),
+    btnCancelarEdicion: document.getElementById('btn-cancelar-edicion'),
+    modalBodyContent: document.getElementById('modal-body-content'),
+
+    // Modal de confirmación (devolución)
+    modalConfirmacionDevolucion: document.getElementById('modal-confirmacion-devolucion'),
+    modalConfirmacionOverlay: document.getElementById('modal-confirmacion-overlay'),
+    btnConfirmacionCancelar: document.getElementById('btn-confirmacion-cancelar'),
+    btnConfirmacionConfirmar: document.getElementById('btn-confirmacion-confirmar')
 };
 
 // Funciones para gestionar el estado visual del MVP
@@ -239,8 +249,27 @@ export const ui = {
      * Cierra el modal removiendo la clase activa.
      */
     cerrarModal() {
+        this.cerrarConfirmacionDevolucion();
         if (elements.modalDetalle) {
             elements.modalDetalle.classList.remove('active');
+        }
+    },
+
+    /**
+     * Abre el modal de confirmación para registrar devolución.
+     */
+    abrirConfirmacionDevolucion() {
+        if (elements.modalConfirmacionDevolucion) {
+            elements.modalConfirmacionDevolucion.classList.add('active');
+        }
+    },
+
+    /**
+     * Cierra el modal de confirmación para registrar devolución.
+     */
+    cerrarConfirmacionDevolucion() {
+        if (elements.modalConfirmacionDevolucion) {
+            elements.modalConfirmacionDevolucion.classList.remove('active');
         }
     },
 
@@ -249,65 +278,183 @@ export const ui = {
      * @param {Object} mov - Objeto del movimiento.
      */
     mostrarDetalleMovimiento(mov) {
+        this.modoEdicion = false;
+        this.movimientoMostrado = mov;
+        this.renderizarDetalleMovimiento(mov);
+        this.abrirModal();
+    },
+
+    /**
+     * Cambia el mismo modal a modo edición.
+     * @param {Object} mov - Objeto del movimiento.
+     */
+    iniciarEdicion(mov) {
+        this.modoEdicion = true;
+        this.movimientoMostrado = mov;
+        this.renderizarDetalleMovimiento(mov);
+    },
+
+    /**
+     * Restaura el modo lectura sin persistir cambios.
+     * @param {Object} mov - Objeto original del movimiento.
+     */
+    cancelarEdicion(mov) {
+        this.modoEdicion = false;
+        this.movimientoMostrado = mov;
+        this.renderizarDetalleMovimiento(mov);
+    },
+
+    /**
+     * Refresca el detalle abierto con la actualización recibida en tiempo real.
+     * @param {Object} mov - Versión actualizada del movimiento.
+     */
+    sincronizarDetalleMovimiento(mov) {
+        this.movimientoMostrado = mov;
+        if (!this.modoEdicion && elements.modalDetalle?.classList.contains("active")) {
+            this.renderizarDetalleMovimiento(mov);
+        }
+    },
+
+    /**
+     * Obtiene y valida exclusivamente los campos permitidos durante la edición.
+     * @param {Object} mov - Objeto del movimiento.
+     * @returns {{valido: boolean, datos?: Object}}
+     */
+    obtenerDatosEdicion(mov) {
+        const usoMaterial = elements.modalBodyContent.querySelector('#edit-uso-material')?.value.trim() || "";
+        const observaciones = elements.modalBodyContent.querySelector('#edit-observaciones')?.value.trim() || "";
+
+        if (!usoMaterial) return { valido: false };
+
+        const datos = { usoMaterial, observaciones };
+
+        if (mov.estado !== "Devuelto") {
+            const trabajador = elements.modalBodyContent.querySelector('#edit-trabajador')?.value.trim() || "";
+            const cantidad = parseFloat(elements.modalBodyContent.querySelector('#edit-cantidad')?.value);
+            const unidad = elements.modalBodyContent.querySelector('#edit-unidad')?.value || "";
+
+            if (!trabajador || Number.isNaN(cantidad) || cantidad <= 0 || !unidad) {
+                return { valido: false };
+            }
+
+            datos.trabajador = trabajador;
+            datos.cantidad = cantidad;
+            datos.unidad = unidad;
+
+            if (mov.movimiento === "Transferencia") {
+                datos.destinoTransferencia = elements.modalBodyContent.querySelector('#edit-destino-transferencia')?.value.trim() || "";
+            }
+        }
+
+        return { valido: true, datos };
+    },
+
+    /**
+     * Renderiza el detalle en modo lectura o edición, sin cambiar de ventana.
+     * @param {Object} mov - Objeto del movimiento.
+     */
+    renderizarDetalleMovimiento(mov) {
         if (!elements.modalBodyContent) return;
 
-        // Función interna para prevenir valores vacíos, nulos o indefinidos
         const fallback = (val) => (val === null || val === undefined || String(val).trim() === "") ? "No registrado" : val;
-        
-        const registradoPor = mov.registradoPor && mov.registradoPor.nombre ? mov.registradoPor.nombre : "No registrado";
+        const registradoPor = mov.registradoPor?.nombre || "No registrado";
+        const estaDevuelto = mov.estado === "Devuelto";
+        const enEdicion = this.modoEdicion;
+        const puedeEditarDatosGenerales = enEdicion && !estaDevuelto;
+        const devueltoPor = estaDevuelto && mov.devueltoPor?.nombre ? mov.devueltoPor.nombre : "—";
+        const estadoDevolucion = estaDevuelto ? "Devuelto" : "Pendiente de devolución";
+        const badgeDevolucion = obtenerBadgeEstado(estadoDevolucion);
         const badgeMovimiento = obtenerBadgeMovimiento(mov.movimiento);
         const badgeEstado = obtenerBadgeEstado(mov.estado);
+        const trabajador = puedeEditarDatosGenerales
+            ? `<input class="detail-input" id="edit-trabajador" type="text" value="${escapeHTML(fallback(mov.trabajador))}" required>`
+            : `<span class="detail-value">${escapeHTML(fallback(mov.trabajador))}</span>`;
+        const cantidad = puedeEditarDatosGenerales
+            ? `<input class="detail-input" id="edit-cantidad" type="number" min="0.01" step="any" value="${escapeHTML(fallback(mov.cantidad))}" required>`
+            : `<span class="detail-value">${escapeHTML(fallback(mov.cantidad))}</span>`;
+        const unidad = puedeEditarDatosGenerales
+            ? `<select class="detail-input" id="edit-unidad" required>${crearOpcionesUnidad(mov.unidad)}</select>`
+            : `<span class="detail-value">${escapeHTML(fallback(mov.unidad))}</span>`;
+        const destinoTransferencia = mov.movimiento === "Transferencia"
+            ? `<div class="detail-item full-width">
+                    <span class="detail-label">Destino de la transferencia</span>
+                    ${puedeEditarDatosGenerales
+                        ? `<input class="detail-input" id="edit-destino-transferencia" type="text" value="${escapeHTML(mov.destinoTransferencia || "")}">`
+                        : `<span class="detail-value">${escapeHTML(fallback(mov.destinoTransferencia))}</span>`}
+               </div>`
+            : "";
+        const usoMaterial = enEdicion
+            ? `<textarea class="detail-input detail-textarea" id="edit-uso-material" rows="2" required>${escapeHTML(mov.usoMaterial || "")}</textarea>`
+            : `<span class="detail-value">${escapeHTML(fallback(mov.usoMaterial))}</span>`;
+        const observaciones = enEdicion
+            ? `<textarea class="detail-input detail-textarea" id="edit-observaciones" rows="2">${escapeHTML(mov.observaciones || "")}</textarea>`
+            : `<span class="detail-value observaciones">${escapeHTML(fallback(mov.observaciones))}</span>`;
 
         elements.modalBodyContent.innerHTML = `
-            <div class="detail-grid">
-                <div class="detail-item">
-                    <span class="detail-label">Fecha</span>
-                    <span class="detail-value">${escapeHTML(fallback(mov.fecha))}</span>
+            <section class="detail-section" aria-labelledby="detalle-movimiento">
+                <h4 class="detail-section-title" id="detalle-movimiento">Movimiento</h4>
+                <div class="detail-grid">
+                    <div class="detail-item"><span class="detail-label">Producto</span><span class="detail-value">${escapeHTML(fallback(mov.producto))}</span></div>
+                    <div class="detail-item"><span class="detail-label">Trabajador</span>${trabajador}</div>
+                    <div class="detail-item"><span class="detail-label">Cantidad</span>${cantidad}</div>
+                    <div class="detail-item"><span class="detail-label">Unidad</span>${unidad}</div>
+                    <div class="detail-item"><span class="detail-label">Movimiento</span><span class="detail-value"><span class="badge ${badgeMovimiento}">${escapeHTML(fallback(mov.movimiento))}</span></span></div>
+                    <div class="detail-item"><span class="detail-label">Estado</span><span class="detail-value"><span class="badge ${badgeEstado}">${escapeHTML(fallback(mov.estado))}</span></span></div>
+                    ${destinoTransferencia}
+                    <div class="detail-item full-width"><span class="detail-label">Uso del material</span>${usoMaterial}</div>
+                    <div class="detail-item full-width"><span class="detail-label">Observaciones</span>${observaciones}</div>
                 </div>
-                <div class="detail-item">
-                    <span class="detail-label">Hora</span>
-                    <span class="detail-value">${escapeHTML(fallback(mov.hora))}</span>
+            </section>
+
+            <section class="detail-section" aria-labelledby="detalle-registro">
+                <h4 class="detail-section-title" id="detalle-registro">Registro</h4>
+                <div class="detail-grid">
+                    <div class="detail-item"><span class="detail-label">Fecha</span><span class="detail-value">${escapeHTML(fallback(mov.fecha))}</span></div>
+                    <div class="detail-item"><span class="detail-label">Hora</span><span class="detail-value">${escapeHTML(fallback(mov.hora))}</span></div>
+                    <div class="detail-item full-width"><span class="detail-label">Registrado por</span><span class="detail-value">${escapeHTML(fallback(registradoPor))}</span></div>
                 </div>
-                <div class="detail-item">
-                    <span class="detail-label">Trabajador</span>
-                    <span class="detail-value">${escapeHTML(fallback(mov.trabajador))}</span>
+            </section>
+
+            <section class="detail-section" aria-labelledby="detalle-devolucion">
+                <h4 class="detail-section-title" id="detalle-devolucion">Devolución</h4>
+                <div class="detail-grid">
+                    <div class="detail-item"><span class="detail-label">Estado</span><span class="detail-value"><span class="badge ${badgeDevolucion}">${estadoDevolucion}</span></span></div>
+                    <div class="detail-item"><span class="detail-label">Fecha devolución</span><span class="detail-value">${estaDevuelto ? escapeHTML(fallback(mov.fechaDevolucion)) : "—"}</span></div>
+                    <div class="detail-item"><span class="detail-label">Hora devolución</span><span class="detail-value">${estaDevuelto ? escapeHTML(fallback(mov.horaDevolucion)) : "—"}</span></div>
+                    <div class="detail-item"><span class="detail-label">Recibido por</span><span class="detail-value">${escapeHTML(devueltoPor)}</span></div>
                 </div>
-                <div class="detail-item">
-                    <span class="detail-label">Registrado por</span>
-                    <span class="detail-value">${escapeHTML(fallback(registradoPor))}</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-label">Producto</span>
-                    <span class="detail-value">${escapeHTML(fallback(mov.producto))}</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-label">Cantidad y Unidad</span>
-                    <span class="detail-value">${fallback(mov.cantidad)} ${escapeHTML(fallback(mov.unidad))}</span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-label">Movimiento</span>
-                    <span class="detail-value">
-                        <span class="badge ${badgeMovimiento}">${escapeHTML(fallback(mov.movimiento))}</span>
-                    </span>
-                </div>
-                <div class="detail-item">
-                    <span class="detail-label">Estado</span>
-                    <span class="detail-value">
-                        <span class="badge ${badgeEstado}">${escapeHTML(fallback(mov.estado))}</span>
-                    </span>
-                </div>
-                <div class="detail-item full-width">
-                    <span class="detail-label">Uso del material</span>
-                    <span class="detail-value">${escapeHTML(fallback(mov.usoMaterial))}</span>
-                </div>
-                <div class="detail-item full-width">
-                    <span class="detail-label">Observaciones</span>
-                    <span class="detail-value observaciones">${escapeHTML(fallback(mov.observaciones))}</span>
-                </div>
-            </div>
+            </section>
+
+            <!-- Secciones futuras: FIRMAS e HISTORIAL. -->
         `;
 
-        this.abrirModal();
+        this.actualizarAccionesModal(mov);
+    },
+
+    /**
+     * Muestra u oculta el botón "Registrar devolución" según el movimiento seleccionado.
+     * @param {Object} mov - Objeto del movimiento.
+     */
+    actualizarBotonDevolucion(mov) {
+        const esSalidaPendiente = mov.movimiento === "Salida"
+            && mov.estado === "Pendiente de devolución";
+
+        if (elements.btnRegistrarDevolucion) {
+            elements.btnRegistrarDevolucion.hidden = this.modoEdicion || !esSalidaPendiente;
+        }
+    },
+
+    /**
+     * Actualiza las acciones disponibles según el modo del modal y el estado del movimiento.
+     * @param {Object} mov - Objeto del movimiento.
+     */
+    actualizarAccionesModal(mov) {
+        const puedeEditar = ["Registrado", "Pendiente de devolución", "Devuelto"].includes(mov.estado);
+
+        this.actualizarBotonDevolucion(mov);
+        if (elements.btnEditarMovimiento) elements.btnEditarMovimiento.hidden = this.modoEdicion || !puedeEditar;
+        if (elements.btnGuardarCambios) elements.btnGuardarCambios.hidden = !this.modoEdicion;
+        if (elements.btnCancelarEdicion) elements.btnCancelarEdicion.hidden = !this.modoEdicion;
     }
 };
 
@@ -356,6 +503,19 @@ function obtenerBadgeEstado(estado) {
         case "Cancelado": return "badge-cancelado";
         default: return "";
     }
+}
+
+/**
+ * Construye las opciones de unidad para el selector del modo edición.
+ * @param {string} unidadSeleccionada - Unidad actual del movimiento.
+ * @returns {string} Opciones HTML del selector.
+ */
+function crearOpcionesUnidad(unidadSeleccionada) {
+    const unidades = ["Pieza", "Litro", "Mililitro", "Metro", "Kilogramo", "Caja", "Cubeta", "Costal", "Paquete", "Rollo", "Otro"];
+
+    return unidades.map((unidad) => `
+        <option value="${unidad}"${unidad === unidadSeleccionada ? " selected" : ""}>${unidad}</option>
+    `).join("");
 }
 
 /**

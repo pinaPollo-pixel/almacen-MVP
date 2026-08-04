@@ -195,7 +195,26 @@
                 <!-- Contenido dinámico inyectado por JS -->
             </div>
             <footer class="modal-footer" id="modal-footer-actions">
+                <button type="button" class="btn btn-devolucion" id="btn-registrar-devolucion" hidden>Registrar devolución</button>
+                <button type="button" class="btn btn-secondary" id="btn-editar-movimiento">✏ Editar</button>
+                <button type="button" class="btn btn-submit" id="btn-guardar-cambios" hidden>💾 Guardar cambios</button>
+                <button type="button" class="btn btn-secondary" id="btn-cancelar-edicion" hidden>Cancelar edición</button>
                 <button type="button" class="btn btn-secondary" id="btn-modal-close" style="width: auto;">Cerrar</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación (devolución) -->
+    <div id="modal-confirmacion-devolucion" class="modal modal-confirmacion" role="dialog" aria-modal="true" aria-labelledby="confirmacion-devolucion-titulo">
+        <div class="modal-overlay" id="modal-confirmacion-overlay"></div>
+        <div class="modal-container modal-container--compact">
+            <div class="modal-body confirmacion-body">
+                <p class="confirmacion-mensaje" id="confirmacion-devolucion-titulo">¿Deseas registrar la devolución de este material?</p>
+                <p class="confirmacion-submensaje">Esta acción marcará el movimiento como devuelto.</p>
+            </div>
+            <footer class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btn-confirmacion-cancelar">Cancelar</button>
+                <button type="button" class="btn btn-devolucion" id="btn-confirmacion-confirmar">Confirmar</button>
             </footer>
         </div>
     </div>
