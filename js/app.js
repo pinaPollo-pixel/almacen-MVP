@@ -42,28 +42,28 @@ function initEventListeners() {
     }
 
     // Escuchar cierres del modal (botón Cerrar, botón X, clic en fondo overlay)
-    if (elements.btnModalClose) {
-        elements.btnModalClose.addEventListener("click", () => ui.cerrarModal());
-    }
     if (elements.btnModalCloseX) {
-        elements.btnModalCloseX.addEventListener("click", () => ui.cerrarModal());
+        elements.btnModalCloseX.addEventListener("click", solicitarCierreDetalle);
     }
     if (elements.modalOverlay) {
-        elements.modalOverlay.addEventListener("click", () => ui.cerrarModal());
+        elements.modalOverlay.addEventListener("click", solicitarCierreDetalle);
     }
 
     // Escuchar solicitud de devolución y confirmación
-    if (elements.btnRegistrarDevolucion) {
-        elements.btnRegistrarDevolucion.addEventListener("click", handleRegistrarDevolucionClick);
+    if (elements.modalFooter) {
+        elements.modalFooter.addEventListener("click", handleAccionModal);
     }
-    if (elements.btnEditarMovimiento) {
-        elements.btnEditarMovimiento.addEventListener("click", handleEditarMovimiento);
+    if (elements.btnSeguirEditando) {
+        elements.btnSeguirEditando.addEventListener("click", () => ui.cerrarConfirmacionSalidaEdicion());
     }
-    if (elements.btnGuardarCambios) {
-        elements.btnGuardarCambios.addEventListener("click", handleGuardarCambios);
+    if (elements.btnDescartarCambios) {
+        elements.btnDescartarCambios.addEventListener("click", () => {
+            ui.cerrarModal();
+            movimientoSeleccionado = null;
+        });
     }
-    if (elements.btnCancelarEdicion) {
-        elements.btnCancelarEdicion.addEventListener("click", handleCancelarEdicion);
+    if (elements.modalConfirmacionSalidaEdicionOverlay) {
+        elements.modalConfirmacionSalidaEdicionOverlay.addEventListener("click", () => ui.cerrarConfirmacionSalidaEdicion());
     }
     if (elements.btnConfirmacionCancelar) {
         elements.btnConfirmacionCancelar.addEventListener("click", () => ui.cerrarConfirmacionDevolucion());
@@ -77,6 +77,20 @@ function initEventListeners() {
 
     // Escuchar la tecla Escape para cerrar modales
     document.addEventListener("keydown", handleKeyDown);
+}
+
+/** Resuelve las acciones del footer que la UI renderiza para cada estado. */
+function handleAccionModal(event) {
+    const accion = event.target.closest("[data-modal-action]")?.dataset.modalAction;
+    if (!accion) return;
+
+    switch (accion) {
+        case "registrar-devolucion": handleRegistrarDevolucionClick(); break;
+        case "editar": handleEditarMovimiento(); break;
+        case "guardar-cambios": handleGuardarCambios(); break;
+        case "cancelar-edicion": handleCancelarEdicion(); break;
+        case "cerrar": solicitarCierreDetalle(); break;
+    }
 }
 
 /**
@@ -150,6 +164,13 @@ function handleRegistrarDevolucionClick() {
     ui.abrirConfirmacionDevolucion();
 }
 
+/** Solicita confirmación si cerrar el modal descartaría cambios locales. */
+function solicitarCierreDetalle() {
+    if (ui.solicitarCierreModal()) {
+        movimientoSeleccionado = null;
+    }
+}
+
 /**
  * Cambia el modal de detalle al modo edición.
  */
@@ -203,7 +224,7 @@ async function handleConfirmarDevolucion() {
 
     try {
         await registrarDevolucion(movimientoSeleccionado.id);
-        ui.cerrarModal();
+        solicitarCierreDetalle();
         movimientoSeleccionado = null;
         ui.mostrarMensaje("Devolución registrada con éxito.", "success");
     } catch (error) {
@@ -219,11 +240,15 @@ async function handleConfirmarDevolucion() {
  */
 function handleKeyDown(event) {
     if (event.key === "Escape") {
+        if (elements.modalConfirmacionSalidaEdicion?.classList.contains("active")) {
+            ui.cerrarConfirmacionSalidaEdicion();
+            return;
+        }
         if (elements.modalConfirmacionDevolucion?.classList.contains("active")) {
             ui.cerrarConfirmacionDevolucion();
             return;
         }
-        ui.cerrarModal();
+        solicitarCierreDetalle();
     }
 }
 

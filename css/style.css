@@ -613,6 +613,8 @@ a {
 .modal-body {
     padding: 1.5rem;
     overflow-y: auto;
+    flex: 1 1 auto;
+    min-height: 0;
 }
 
 .modal-footer {
@@ -622,6 +624,13 @@ a {
     justify-content: flex-end;
     gap: 0.75rem;
     background-color: var(--background);
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+}
+
+.modal-footer .btn {
+    min-width: 132px;
+    justify-content: center;
 }
 
 /* Grilla de Detalles dentro del Modal */
@@ -686,7 +695,8 @@ a {
     padding: 0.65rem 0.75rem;
     border: 1px solid var(--surface-border);
     border-radius: var(--radius-sm);
-    background-color: var(--background);
+    background-color: color-mix(in srgb, var(--primary-light) 45%, var(--surface));
+    border-color: var(--primary);
     color: var(--text-primary);
     font-size: 0.95rem;
 }
@@ -701,6 +711,11 @@ a {
 .detail-textarea {
     min-height: 76px;
     resize: vertical;
+}
+
+.detail-item:has(.detail-input) .detail-label::after {
+    content: " · Editable";
+    color: var(--primary);
 }
 
 .modal-footer .btn-submit {
@@ -759,6 +774,16 @@ a {
 .btn-secondary:hover {
     background-color: var(--surface);
     border-color: var(--text-tertiary);
+}
+
+.btn-danger {
+    background-color: var(--danger);
+    color: hsl(0, 0%, 100%);
+    width: auto;
+}
+
+.btn-danger:hover {
+    filter: brightness(1.08);
 }
 
 /* Modal de confirmación (capa superior) */

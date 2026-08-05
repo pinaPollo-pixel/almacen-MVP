@@ -188,18 +188,29 @@
         <div class="modal-overlay" id="modal-overlay"></div>
         <div class="modal-container">
             <header class="modal-header">
-                <h3>Detalle del movimiento</h3>
+                <h3 id="modal-detalle-titulo">Detalle del movimiento</h3>
                 <button type="button" class="modal-close-x" id="btn-modal-close-x" aria-label="Cerrar">&times;</button>
             </header>
             <div class="modal-body" id="modal-body-content">
                 <!-- Contenido dinámico inyectado por JS -->
             </div>
             <footer class="modal-footer" id="modal-footer-actions">
-                <button type="button" class="btn btn-devolucion" id="btn-registrar-devolucion" hidden>Registrar devolución</button>
-                <button type="button" class="btn btn-secondary" id="btn-editar-movimiento">✏ Editar</button>
-                <button type="button" class="btn btn-submit" id="btn-guardar-cambios" hidden>💾 Guardar cambios</button>
-                <button type="button" class="btn btn-secondary" id="btn-cancelar-edicion" hidden>Cancelar edición</button>
-                <button type="button" class="btn btn-secondary" id="btn-modal-close" style="width: auto;">Cerrar</button>
+                <!-- Acciones inyectadas por ui.js según el estado del modal. -->
+            </footer>
+        </div>
+    </div>
+
+    <!-- Confirmación para evitar perder cambios de una edición en curso -->
+    <div id="modal-confirmacion-salida-edicion" class="modal modal-confirmacion" role="dialog" aria-modal="true" aria-labelledby="confirmacion-salida-edicion-titulo">
+        <div class="modal-overlay" id="modal-confirmacion-salida-edicion-overlay"></div>
+        <div class="modal-container modal-container--compact">
+            <div class="modal-body confirmacion-body">
+                <p class="confirmacion-mensaje" id="confirmacion-salida-edicion-titulo">Hay cambios sin guardar.</p>
+                <p class="confirmacion-submensaje">¿Desea salir sin guardar?</p>
+            </div>
+            <footer class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btn-seguir-editando">Seguir editando</button>
+                <button type="button" class="btn btn-danger" id="btn-descartar-cambios">Descartar cambios</button>
             </footer>
         </div>
     </div>

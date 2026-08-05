@@ -6,6 +6,10 @@
 
 // Constante para evitar valores mágicos en la opción "Otro..."
 export const OPCION_OTRO = "__otro__";
+export const ESTADOS_MODAL = Object.freeze({
+    LECTURA: "lectura",
+    EDICION: "edicion"
+});
 
 // Elementos de la interfaz de uso frecuente
 export const elements = {
@@ -28,12 +32,15 @@ export const elements = {
     modalDetalle: document.getElementById('modal-detalle'),
     modalOverlay: document.getElementById('modal-overlay'),
     btnModalCloseX: document.getElementById('btn-modal-close-x'),
-    btnModalClose: document.getElementById('btn-modal-close'),
-    btnRegistrarDevolucion: document.getElementById('btn-registrar-devolucion'),
-    btnEditarMovimiento: document.getElementById('btn-editar-movimiento'),
-    btnGuardarCambios: document.getElementById('btn-guardar-cambios'),
-    btnCancelarEdicion: document.getElementById('btn-cancelar-edicion'),
     modalBodyContent: document.getElementById('modal-body-content'),
+    modalFooter: document.getElementById('modal-footer-actions'),
+    modalDetalleTitulo: document.getElementById('modal-detalle-titulo'),
+
+    // Confirmación de salida con cambios sin guardar
+    modalConfirmacionSalidaEdicion: document.getElementById('modal-confirmacion-salida-edicion'),
+    modalConfirmacionSalidaEdicionOverlay: document.getElementById('modal-confirmacion-salida-edicion-overlay'),
+    btnSeguirEditando: document.getElementById('btn-seguir-editando'),
+    btnDescartarCambios: document.getElementById('btn-descartar-cambios'),
 
     // Modal de confirmación (devolución)
     modalConfirmacionDevolucion: document.getElementById('modal-confirmacion-devolucion'),
@@ -250,6 +257,7 @@ export const ui = {
      */
     cerrarModal() {
         this.cerrarConfirmacionDevolucion();
+        this.cerrarConfirmacionSalidaEdicion();
         if (elements.modalDetalle) {
             elements.modalDetalle.classList.remove('active');
         }
@@ -273,12 +281,41 @@ export const ui = {
         }
     },
 
+    abrirConfirmacionSalidaEdicion() {
+        elements.modalConfirmacionSalidaEdicion?.classList.add('active');
+    },
+
+    cerrarConfirmacionSalidaEdicion() {
+        elements.modalConfirmacionSalidaEdicion?.classList.remove('active');
+    },
+
+    /**
+     * Solicita cerrar el detalle. Solo pide confirmación cuando existen cambios locales.
+     * @returns {boolean} True cuando el modal puede cerrarse inmediatamente.
+     */
+    solicitarCierreModal() {
+        if (this.tieneCambiosSinGuardar()) {
+            this.abrirConfirmacionSalidaEdicion();
+            return false;
+        }
+        this.cerrarModal();
+        return true;
+    },
+
+    establecerEstadoModal(estado) {
+        if (!Object.values(ESTADOS_MODAL).includes(estado)) {
+            throw new Error(`Estado de modal no vÃ¡lido: ${estado}`);
+        }
+        this.estadoModal = estado;
+    },
+
     /**
      * Inyecta la información del movimiento seleccionado y abre el modal.
      * @param {Object} mov - Objeto del movimiento.
      */
     mostrarDetalleMovimiento(mov) {
-        this.modoEdicion = false;
+        this.establecerEstadoModal(ESTADOS_MODAL.LECTURA);
+        this.datosOriginalesEdicion = null;
         this.movimientoMostrado = mov;
         this.renderizarDetalleMovimiento(mov);
         this.abrirModal();
@@ -289,7 +326,8 @@ export const ui = {
      * @param {Object} mov - Objeto del movimiento.
      */
     iniciarEdicion(mov) {
-        this.modoEdicion = true;
+        this.establecerEstadoModal(ESTADOS_MODAL.EDICION);
+        this.datosOriginalesEdicion = this.crearBorradorEdicion(mov);
         this.movimientoMostrado = mov;
         this.renderizarDetalleMovimiento(mov);
     },
@@ -299,7 +337,8 @@ export const ui = {
      * @param {Object} mov - Objeto original del movimiento.
      */
     cancelarEdicion(mov) {
-        this.modoEdicion = false;
+        this.establecerEstadoModal(ESTADOS_MODAL.LECTURA);
+        this.datosOriginalesEdicion = null;
         this.movimientoMostrado = mov;
         this.renderizarDetalleMovimiento(mov);
     },
@@ -310,9 +349,47 @@ export const ui = {
      */
     sincronizarDetalleMovimiento(mov) {
         this.movimientoMostrado = mov;
-        if (!this.modoEdicion && elements.modalDetalle?.classList.contains("active")) {
+        if (this.estadoModal === ESTADOS_MODAL.LECTURA && elements.modalDetalle?.classList.contains("active")) {
             this.renderizarDetalleMovimiento(mov);
         }
+    },
+
+    crearBorradorEdicion(mov) {
+        const borrador = {
+            usoMaterial: mov.usoMaterial || "",
+            observaciones: mov.observaciones || ""
+        };
+
+        if (mov.estado !== "Devuelto") {
+            borrador.trabajador = mov.trabajador || "";
+            borrador.cantidad = String(mov.cantidad ?? "");
+            borrador.unidad = mov.unidad || "";
+            if (mov.movimiento === "Transferencia") {
+                borrador.destinoTransferencia = mov.destinoTransferencia || "";
+            }
+        }
+        return borrador;
+    },
+
+    tieneCambiosSinGuardar() {
+        if (this.estadoModal !== ESTADOS_MODAL.EDICION || !this.datosOriginalesEdicion || !elements.modalBodyContent) return false;
+
+        const valor = (selector) => elements.modalBodyContent.querySelector(selector)?.value.trim() || "";
+        const actual = {
+            usoMaterial: valor('#edit-uso-material'),
+            observaciones: valor('#edit-observaciones')
+        };
+
+        if (Object.hasOwn(this.datosOriginalesEdicion, 'trabajador')) {
+            actual.trabajador = valor('#edit-trabajador');
+            actual.cantidad = valor('#edit-cantidad');
+            actual.unidad = elements.modalBodyContent.querySelector('#edit-unidad')?.value || "";
+        }
+        if (Object.hasOwn(this.datosOriginalesEdicion, 'destinoTransferencia')) {
+            actual.destinoTransferencia = valor('#edit-destino-transferencia');
+        }
+        return Object.keys(this.datosOriginalesEdicion)
+            .some((campo) => actual[campo] !== this.datosOriginalesEdicion[campo]);
     },
 
     /**
@@ -356,10 +433,11 @@ export const ui = {
     renderizarDetalleMovimiento(mov) {
         if (!elements.modalBodyContent) return;
 
+        const posicionScroll = elements.modalBodyContent.scrollTop;
         const fallback = (val) => (val === null || val === undefined || String(val).trim() === "") ? "No registrado" : val;
         const registradoPor = mov.registradoPor?.nombre || "No registrado";
         const estaDevuelto = mov.estado === "Devuelto";
-        const enEdicion = this.modoEdicion;
+        const enEdicion = this.estadoModal === ESTADOS_MODAL.EDICION;
         const puedeEditarDatosGenerales = enEdicion && !estaDevuelto;
         const devueltoPor = estaDevuelto && mov.devueltoPor?.nombre ? mov.devueltoPor.nombre : "—";
         const estadoDevolucion = estaDevuelto ? "Devuelto" : "Pendiente de devolución";
@@ -367,7 +445,7 @@ export const ui = {
         const badgeMovimiento = obtenerBadgeMovimiento(mov.movimiento);
         const badgeEstado = obtenerBadgeEstado(mov.estado);
         const trabajador = puedeEditarDatosGenerales
-            ? `<input class="detail-input" id="edit-trabajador" type="text" value="${escapeHTML(fallback(mov.trabajador))}" required>`
+            ? `<input class="detail-input" id="edit-trabajador" type="text" value="${escapeHTML(mov.trabajador || "")}" required>`
             : `<span class="detail-value">${escapeHTML(fallback(mov.trabajador))}</span>`;
         const cantidad = puedeEditarDatosGenerales
             ? `<input class="detail-input" id="edit-cantidad" type="number" min="0.01" step="any" value="${escapeHTML(fallback(mov.cantidad))}" required>`
@@ -427,34 +505,38 @@ export const ui = {
 
             <!-- Secciones futuras: FIRMAS e HISTORIAL. -->
         `;
+        elements.modalBodyContent.scrollTop = posicionScroll;
 
-        this.actualizarAccionesModal(mov);
+        if (elements.modalDetalleTitulo) {
+            elements.modalDetalleTitulo.textContent = enEdicion ? "Editar movimiento" : "Detalle del movimiento";
+        }
+        this.renderizarFooter(mov);
     },
 
     /**
      * Muestra u oculta el botón "Registrar devolución" según el movimiento seleccionado.
      * @param {Object} mov - Objeto del movimiento.
      */
-    actualizarBotonDevolucion(mov) {
+    renderizarFooter(mov) {
+        if (!elements.modalFooter) return;
+
+        const puedeEditar = ["Registrado", "Pendiente de devolución", "Devuelto"].includes(mov.estado);
         const esSalidaPendiente = mov.movimiento === "Salida"
             && mov.estado === "Pendiente de devolución";
+        const enEdicion = this.estadoModal === ESTADOS_MODAL.EDICION;
 
-        if (elements.btnRegistrarDevolucion) {
-            elements.btnRegistrarDevolucion.hidden = this.modoEdicion || !esSalidaPendiente;
-        }
-    },
+        const acciones = enEdicion
+            ? `
+                <button type="button" class="btn btn-submit" data-modal-action="guardar-cambios">Guardar cambios</button>
+                <button type="button" class="btn btn-secondary" data-modal-action="cancelar-edicion">Cancelar edición</button>
+            `
+            : `
+                ${esSalidaPendiente ? '<button type="button" class="btn btn-devolucion" data-modal-action="registrar-devolucion">Registrar devolución</button>' : ''}
+                ${puedeEditar ? '<button type="button" class="btn btn-secondary" data-modal-action="editar">✏ Editar</button>' : ''}
+            `;
 
-    /**
-     * Actualiza las acciones disponibles según el modo del modal y el estado del movimiento.
-     * @param {Object} mov - Objeto del movimiento.
-     */
-    actualizarAccionesModal(mov) {
-        const puedeEditar = ["Registrado", "Pendiente de devolución", "Devuelto"].includes(mov.estado);
-
-        this.actualizarBotonDevolucion(mov);
-        if (elements.btnEditarMovimiento) elements.btnEditarMovimiento.hidden = this.modoEdicion || !puedeEditar;
-        if (elements.btnGuardarCambios) elements.btnGuardarCambios.hidden = !this.modoEdicion;
-        if (elements.btnCancelarEdicion) elements.btnCancelarEdicion.hidden = !this.modoEdicion;
+        elements.modalFooter.innerHTML = `${acciones}
+            <button type="button" class="btn btn-secondary" data-modal-action="cerrar">Cerrar</button>`;
     }
 };
 
